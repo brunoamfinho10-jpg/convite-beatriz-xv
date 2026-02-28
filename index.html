@@ -25,7 +25,14 @@
       background: radial-gradient(900px 520px at 50% 10%, var(--bg1), var(--bg2) 70%, #e7e7f0);
       overflow:hidden;
     }
-
+    .stage{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px 12px;
+      position:relative;
+    }
     .sparkles{
       position:fixed; inset:0;
       pointer-events:none;
@@ -40,18 +47,10 @@
     }
     @keyframes twinkle{ from{opacity:.16} to{opacity:.34} }
 
-    .stage{
-      min-height:100vh;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      padding:18px 12px;
-      position:relative;
-    }
-
-    /* ==========================
-       CAPA / CONTRACAPA (livro fechado)
-       ========================== */
+    /* =========================
+       CAPA (livro fechado)
+       - SEM distorção: object-fit: contain
+       ========================= */
     .cover{
       width:min(920px, 96vw);
       height:min(560px, 72vh);
@@ -66,6 +65,7 @@
       opacity:1;
 
       transition: transform 1.2s ease, opacity .8s ease;
+      z-index: 3;
     }
 
     /* lombada */
@@ -76,42 +76,38 @@
       width:18px;
       background: linear-gradient(180deg, #00000055, #ffffff10);
       box-shadow: inset -8px 0 14px rgba(0,0,0,.35);
-      z-index:5;
+      z-index:4;
     }
 
-    .book-front,
-    .book-back{
+    .book-front, .book-back{
       position:absolute;
       inset:0;
       width:100%;
       height:100%;
       border-radius:20px;
       overflow:hidden;
-      display:flex;
-      align-items:center;
-      justify-content:center;
-      background:#0f0f14; /* faixas */
     }
 
     .book-front img,
     .book-back img{
       width:100%;
       height:100%;
-      object-fit:contain; /* OPÇÃO A: não distorce, pode ter faixas */
       display:block;
+      object-fit: contain;         /* <-- NÃO distorce */
+      background:#0f0f14;          /* barras pretas elegantes */
     }
 
     /* por padrão mostra frente */
-    .book-front{ opacity:1; }
-    .book-back{ opacity:0; }
+    .book-back{ opacity:0; transition: opacity .35s ease; }
+    .book-front{ opacity:1; transition: opacity .35s ease; }
 
-    /* quando fechar no final, mostrar contracapa */
-    .cover.show-back .book-front{ opacity:0; }
+    /* quando fechar e quiser a contra-capa */
     .cover.show-back .book-back{ opacity:1; }
+    .cover.show-back .book-front{ opacity:0; }
 
-    /* ==========================
+    /* =========================
        LIVRO ABERTO (miolo)
-       ========================== */
+       ========================= */
     .spread{
       width:min(920px, 96vw);
       height:min(560px, 72vh);
@@ -124,6 +120,7 @@
       opacity:0;
       transform: translateY(8px);
       transition: opacity .8s ease, transform .8s ease;
+      z-index: 2;
     }
     .spread.show{
       opacity:1;
@@ -140,6 +137,7 @@
       align-items:center;
       text-align:center;
       position:relative;
+      min-width:0;
     }
     .spine{
       width:10px;
@@ -173,11 +171,7 @@
       background:#fff;
       font-size:12px;
     }
-    .dot{
-      width:8px;height:8px;border-radius:999px;
-      background:linear-gradient(180deg,var(--gold2),var(--gold));
-      box-shadow:0 0 12px #c7a35a55
-    }
+    .dot{width:8px;height:8px;border-radius:999px;background:linear-gradient(180deg,var(--gold2),var(--gold));box-shadow:0 0 12px #c7a35a55}
 
     .btns{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
     .btn{
@@ -197,6 +191,7 @@
     .primary{color:#17171b;background:linear-gradient(90deg,var(--gold2),var(--gold));box-shadow:0 12px 30px #c7a35a33}
     .ghost{color:#2a2a30;background:#fff;border:1px solid #dadbea}
 
+    /* “virar página” */
     .flipOverlay{
       position:absolute; inset:0;
       background: linear-gradient(90deg, rgba(255,255,255,0), rgba(0,0,0,.06), rgba(255,255,255,0));
@@ -212,7 +207,7 @@
       100%{ transform: translateX(-40%); }
     }
 
-    /* Banner para ativar som */
+    /* Banner do som */
     .soundBar{
       position:fixed;
       top:14px;
@@ -257,7 +252,6 @@
 <body>
   <div class="sparkles"></div>
 
-  <!-- Áudios -->
   <audio id="pageSfx" src="page.mp3" preload="auto"></audio>
   <audio id="bgm" src="bgm.mp3" preload="auto" loop></audio>
 
@@ -267,139 +261,98 @@
   </div>
 
   <div class="stage">
-
-    <!-- CAPA / CONTRACAPA -->
+    <!-- CAPA -->
     <div class="cover" id="cover">
       <div class="book-front">
         <img src="capa.png" alt="Capa Beatriz França XV">
       </div>
       <div class="book-back">
-        <img src="tras.png" alt="Contracapa">
+        <img src="tras.png" alt="Contra-capa (foto)">
       </div>
     </div>
 
-    <!-- LIVRO ABERTO (miolo) -->
+    <!-- MIOLO -->
     <div class="spread" id="spread">
       <div class="page" id="leftPage"></div>
       <div class="spine"></div>
       <div class="page" id="rightPage"></div>
     </div>
-
   </div>
 
   <div class="mini">Convite interativo em formato de livro • Branco & champagne</div>
 
   <script>
     // =========================
-    // EDIÇÃO RÁPIDA (FICTÍCIO)
+    // CONFIG (edita aqui depois)
     // =========================
     const CONFIG = {
       nome: "Beatriz França",
       data: "07 • Novembro • 2026",
       hora: "20h00",
       local: "Palácio Imperial Recife",
-      endereco: "Av. Oton Bezerra de Melo, 326, Apipucos, Recife/PE",
+      endereco: "Av. Exemplo, 1000 • Recife/PE",
       linkPresentes: "https://www.exemplo.com/lista-de-presentes",
-      linkMaps: "https://maps.app.goo.gl/6feTW7RqDLtVFquD6",
-      whatsappNumber: "5581995736965", // troque depois
+      linkMaps: "https://maps.google.com/?q=Recife",
+      whatsappNumber: "5581999999999",
 
-      // tempo para ficar na CAPA fechada antes de abrir (ms)
+      // TEMPO DA CAPA (antes de abrir)
       openDelayMs: 3500,
 
-      // tempo (segundos) que cada DUPLA de páginas fica na tela
-      // tem que ter o mesmo tamanho que o número de spreads (SPREADS.length)
-      spreadSeconds: [8, 10, 10, 10, 10, 999],
+      // tempo de cada DUPLA (spread 0, 1, 2, ...)
+      // último não precisa, porque fecha depois de um "hold"
+      spreadSeconds: [8, 10, 10],
 
-      // tempo de pausa no final antes de fechar mostrando a contracapa
-      closeDelayMs: 2500
+      // tempo parado na última dupla antes de fechar e mostrar a foto
+      lastHoldMs: 2200
     };
 
-    // =========================
-    // PÁGINAS EM FORMATO “LIVRO REAL”
-    // (cada item é uma DUPLA: esquerda + direita)
-    // =========================
+    // Cada item aqui é uma DUPLA (esquerda/direita)
     const SPREADS = [
       {
-        left:  {
+        left: {
           title: "Convocação da Corte",
           body: `A corte tem a honra de convidar você para celebrar os <b>XV anos</b> de <b>${CONFIG.nome}</b>.`,
           footer: `<span class="badge"><span class="dot"></span> Uma noite inesquecível</span>`
         },
         right: {
-          title: "",
-          body: "",
-          img: "brasao.png"
-        }
-      },
-      {
-        left:  {
           title: "Baile de Máscaras",
           body: `Elegância, brilho e encanto marcarão esta celebração. Prepare-se para uma noite digna da realeza.`,
           footer: `<span class="badge"><span class="dot"></span> Fantasia nobre</span>`
-        },
-        right: {
-          title: "Traje Nobre",
-          body: `Vestidos longos, ternos elegantes e máscaras sofisticadas.`,
-          footer: `<span class="badge"><span class="dot"></span> Máscara sugerida</span>`
         }
       },
       {
-        left:  {
+        left: {
+          title: "Traje Nobre",
+          body: `Vestidos longos, ternos elegantes e máscaras sofisticadas.`,
+          footer: `<span class="badge"><span class="dot"></span> Máscara sugerida</span>`
+        },
+        right: {
           title: "Presentes",
           body: `Sua presença é o maior presente. Caso deseje nos presentear, preparamos uma lista especial.`,
           buttons: [
             { label: "✨ Ver Lista de Presentes", href: CONFIG.linkPresentes, kind: "primary" }
           ],
           footer: `<span class="badge"><span class="dot"></span> Link clicável</span>`
-        },
-        right: {
-          title: "Detalhes",
-          body: `Informações adicionais podem entrar aqui depois (ex.: mesa, recepção, observações).`,
-          footer: `<span class="badge"><span class="dot"></span> Editável</span>`
         }
       },
       {
-        left:  {
-          title: "Data & Local",
+        left: {
+          title: "Data & Confirmação",
           body: `<b>${CONFIG.data}</b> • ${CONFIG.hora}<br/>${CONFIG.local}<br/><span style="color:#6a6d78">${CONFIG.endereco}</span>`,
           buttons: [
-            { label: "📍 Ver Localização", href: CONFIG.linkMaps, kind: "ghost" }
-          ],
-          footer: `<span class="badge"><span class="dot"></span> Como chegar</span>`
-        },
-        right: {
-          title: "Confirmação",
-          body: `Confirme sua presença no WhatsApp para organizarmos tudo com carinho.`,
-          buttons: [
+            { label: "📍 Ver Localização", href: CONFIG.linkMaps, kind: "ghost" },
             { label: "✅ Confirmar no WhatsApp", href: "#", kind: "primary", id: "rsvpBtn" }
           ],
-          footer: `<span class="badge"><span class="dot"></span> RSVP</span>`
-        }
-      },
-      {
-        // Última dupla “interna” (antes de fechar)
-        left:  {
-          title: "",
-          body: "",
-          img: "brasao.png",
-          footer: `<span class="badge"><span class="dot"></span> Até lá ✨</span>`
+          footer: `<span class="badge"><span class="dot"></span> Nos vemos lá!</span>`
         },
         right: {
-          title: "Encerramento",
-          body: `Estamos ansiosos para viver essa noite com você.`,
-          footer: `<span class="badge"><span class="dot"></span> Obrigado</span>`
+          title: "Até breve ✨",
+          body: `Com carinho, <b>${CONFIG.nome}</b>.`,
+          footer: `<span class="badge"><span class="dot"></span> Encerrando…</span>`
         }
-      },
-      {
-        // “Página fantasma” final: deixa em branco só pra segurar o tempo e fechar bonito
-        left:  { title: "", body: "" },
-        right: { title: "", body: "" }
       }
     ];
 
-    // =========================
-    // DOM
-    // =========================
     const cover = document.getElementById("cover");
     const spread = document.getElementById("spread");
     const leftPage = document.getElementById("leftPage");
@@ -410,17 +363,11 @@
     const soundBar = document.getElementById("soundBar");
     const enableSound = document.getElementById("enableSound");
 
-    // =========================
-    // STATE
-    // =========================
     let timerId = null;
     let started = false;
     let idx = 0;
     let soundEnabled = false;
 
-    // =========================
-    // Helpers
-    // =========================
     function buildPageHTML(page){
       const btns = (page.buttons || []).map(b => {
         const idAttr = b.id ? `id="${b.id}"` : "";
@@ -434,17 +381,15 @@
         ${page.title ? `<div class="divider"></div>` : ""}
         ${page.body ? `<p>${page.body}</p>` : ""}
         ${btns ? `<div class="btns">${btns}</div>` : ""}
-        ${page.img ? `<img src="${page.img}" style="width:85%;max-width:380px;height:auto;object-fit:contain;margin-top:10px;">` : ""}
         <div style="margin-top:16px">${page.footer || ""}</div>
       `;
     }
 
     function renderSpread(i){
-      const sp = SPREADS[i];
-      leftPage.innerHTML  = buildPageHTML(sp.left  || {});
-      rightPage.innerHTML = buildPageHTML(sp.right || {});
+      const p = SPREADS[i];
+      leftPage.innerHTML = buildPageHTML(p.left);
+      rightPage.innerHTML = buildPageHTML(p.right);
 
-      // WhatsApp (se existir)
       const rsvpBtn = document.getElementById("rsvpBtn");
       if(rsvpBtn){
         const msg = encodeURIComponent(`Olá! Confirmo presença nos XV anos de ${CONFIG.nome}. ✨`);
@@ -461,10 +406,8 @@
     }
 
     function flipTo(next){
-      // anima overlay nas duas páginas
       leftPage.classList.add("flipping");
       rightPage.classList.add("flipping");
-
       playPageSfx();
 
       setTimeout(() => {
@@ -481,67 +424,69 @@
     function scheduleNext(){
       if (timerId) clearTimeout(timerId);
 
-      // chegou no final: espera um pouco e fecha mostrando contracapa
-      if (idx >= SPREADS.length - 1){
-        timerId = setTimeout(closeBook, CONFIG.closeDelayMs);
+      // se já está na última dupla, segura um pouco e fecha (SEM criar "página branca")
+      if(idx >= SPREADS.length - 1){
+        timerId = setTimeout(closeBook, CONFIG.lastHoldMs);
         return;
       }
 
       const secs = CONFIG.spreadSeconds[idx] ?? 8;
-
       timerId = setTimeout(() => {
         flipTo(idx + 1);
         scheduleNext();
       }, secs * 1000);
     }
 
+    // ✅ CORREÇÃO DO BRANCO:
+    // 1) mostra a contra-capa por cima
+    // 2) só depois esconde o miolo
+    function closeBook(){
+      if (timerId) clearTimeout(timerId);
+
+      // mostra contra-capa
+      cover.classList.add("show-back");
+      cover.style.opacity = "1";
+      cover.style.transform = "rotateY(0deg)";
+
+      // mantém o miolo um tiquinho enquanto a capa aparece (evita flash branco)
+      setTimeout(() => {
+        spread.classList.remove("show");
+      }, 220);
+    }
+
     function openBook(){
       if(started) return;
       started = true;
 
-      // garante que começa na capa da frente
+      // garante que começa na frente
       cover.classList.remove("show-back");
       cover.style.opacity = "1";
-      cover.style.transform = "rotateY(0deg)";
+      spread.classList.remove("show");
 
-      // abre capa (efeito)
+      // abre a capa
       cover.style.transform = "rotateY(-120deg)";
 
       setTimeout(() => {
+        // esconde a capa e mostra o miolo
         cover.style.opacity = "0";
         spread.classList.add("show");
 
         idx = 0;
         renderSpread(0);
 
-        // inicia sequência
         setTimeout(scheduleNext, 800);
       }, 1100);
     }
 
-    function closeBook(){
-      // some o miolo
-      spread.classList.remove("show");
-
-      // mostra capa novamente, mas agora na CONTRACAPA
-      cover.classList.add("show-back");
-      cover.style.opacity = "1";
-
-      // deixa como livro fechado (sem reabrir)
-      cover.style.transform = "rotateY(0deg)";
-    }
-
-    // =========================
-    // Som (mobile precisa de gesto)
-    // =========================
+    // Ativar som (clique necessário no mobile)
     enableSound.addEventListener("click", async () => {
       soundEnabled = true;
       soundBar.style.display = "none";
 
-      // 1) libera BGM
+      // BGM
       try{ await bgm.play(); }catch(e){}
 
-      // 2) destrava pageSfx no mobile (play curtinho + pause)
+      // destrava pageSfx no mobile (play curtinho + pause)
       try{
         pageSfx.currentTime = 0;
         await pageSfx.play();
@@ -550,7 +495,7 @@
       }catch(e){}
     });
 
-    // inicia automático: fica na capa um tempo e abre
+    // inicia automático (tempo da capa)
     setTimeout(openBook, CONFIG.openDelayMs);
   </script>
 </body>
