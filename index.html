@@ -62,6 +62,40 @@
       opacity:1;
 
       transition: transform 1.8s ease, opacity .8s ease;
+      
+      perspective: 1200px;
+      transform-style: preserve-3d;
+    
+
+    .cover-face{
+      position:absolute;
+      inset:0;
+      border-radius:20px;
+      overflow:hidden;
+      backface-visibility: hidden;
+    }
+
+    .cover-face img{
+      width:100%;
+      height:100%;
+      object-fit: cover;
+      display:block;
+    }
+
+    /* frente = normal */
+    .cover-front{
+      transform: rotateY(0deg);
+    }
+
+    /* trás = vira 180 */
+    .cover-back{
+      transform: rotateY(180deg);
+    }
+
+    /* quando eu mandar mostrar o back */
+    .cover.show-back{
+      transform: rotateY(180deg);
+    }
     }
     /* lombada */
     .cover::after{
@@ -284,13 +318,14 @@
   <div class="stage">
     <!-- CAPA -->
     <div class="cover" id="cover">
-        <div class="cover-face cover-front">
-            <img src="capa.png" alt="Capa Beatriz França XV">
-        </div>
-        <div class="cover-face cover-back">
-            <img src="tras.png" alt="Capa de trás">
-        </div>
+      <div class="cover-face cover-front">
+        <img src="capa.png" alt="Capa Beatriz França XV">
+      </div>
+
+    <div class="cover-face cover-back">
+        <img src="tras.png" alt="Capa traseira (foto)">
     </div>
+  </div>
     <!-- MIOLO -->
     <div class="spread" id="spread">
       <div class="page" id="leftPage">
