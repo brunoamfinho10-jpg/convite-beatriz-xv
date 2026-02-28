@@ -246,6 +246,66 @@
       .page{padding:26px 16px}
       h2{font-size:20px}
     }
+    /* FAB (menu flutuante) */
+.fab{
+  position: fixed;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 80;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:10px;
+}
+
+.fabBtn{
+  border:0;
+  width:44px;
+  height:44px;
+  border-radius:999px;
+  cursor:pointer;
+  font-weight:900;
+  background: linear-gradient(90deg, var(--gold2), var(--gold));
+  color:#17171b;
+  box-shadow:0 14px 34px rgba(0,0,0,.18);
+}
+
+.fabMenu{
+  display:none;
+  flex-direction:column;
+  gap:8px;
+  background:#ffffffee;
+  border:1px solid #d9d9e6;
+  box-shadow:0 18px 45px rgba(0,0,0,.12);
+  border-radius:16px;
+  padding:10px;
+  backdrop-filter: blur(8px);
+}
+
+.fabMenu.open{ display:flex; }
+
+.fabLink{
+  text-decoration:none;
+  padding:10px 12px;
+  border-radius:12px;
+  font-weight:800;
+  font-size:13px;
+  color:#2a2a30;
+  background:#fff;
+  border:1px solid #dadbea;
+  white-space:nowrap;
+}
+
+.fabLink.primary{
+  border:0;
+  color:#17171b;
+  background: linear-gradient(90deg, var(--gold2), var(--gold));
+}
+
+@media (max-width:520px){
+  .fab{ right: 10px; }
+}
   </style>
 </head>
 
@@ -279,6 +339,15 @@
     </div>
   </div>
 
+   <!-- Menu flutuante (sempre disponível) -->
+<div class="fab" id="fab">
+  <button class="fabBtn" id="fabBtn" aria-label="Abrir menu">☰</button>
+  <div class="fabMenu" id="fabMenu">
+    <a class="fabLink" id="fabMaps" target="_blank" rel="noopener">📍 Localização</a>
+    <a class="fabLink" id="fabGifts" target="_blank" rel="noopener">✨ Presentes</a>
+    <a class="fabLink primary" id="fabRsvp" target="_blank" rel="noopener">✅ Confirmar</a>
+  </div>
+</div>
   <div class="mini">Convite interativo em formato de livro • Branco & champagne</div>
 
   <script>
@@ -496,6 +565,30 @@
     });
 
     // inicia automático (tempo da capa)
+    // ===== Menu flutuante (sempre acessível) =====
+const fabBtn = document.getElementById("fabBtn");
+const fabMenu = document.getElementById("fabMenu");
+const fabMaps = document.getElementById("fabMaps");
+const fabGifts = document.getElementById("fabGifts");
+const fabRsvp = document.getElementById("fabRsvp");
+
+function updateQuickLinks(){
+  if(fabMaps) fabMaps.href = CONFIG.linkMaps;
+  if(fabGifts) fabGifts.href = CONFIG.linkPresentes;
+  if(fabRsvp){
+    const msg = encodeURIComponent(`Olá! Confirmo presença nos XV anos de ${CONFIG.nome}. ✨`);
+    fabRsvp.href = `https://api.whatsapp.com/send?phone=${CONFIG.whatsappNumber}&text=${msg}`;
+  }
+}
+updateQuickLinks();
+
+if(fabBtn && fabMenu){
+  fabBtn.addEventListener("click", () => fabMenu.classList.toggle("open"));
+  // fecha ao clicar fora
+  document.addEventListener("click", (e) => {
+    if(!e.target.closest("#fab")) fabMenu.classList.remove("open");
+  });
+}
     setTimeout(openBook, CONFIG.openDelayMs);
   </script>
 </body>
