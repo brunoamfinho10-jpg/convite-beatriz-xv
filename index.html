@@ -427,8 +427,11 @@
       // some o miolo
       spread.classList.remove("show");
 
-    // mostra capa de trás
+      // volta a capa para posição inicial
+      cover.style.transform = "rotateY(0deg)";
       cover.style.opacity = "1";
+
+      // aplica a face traseira
       cover.classList.add("show-back");
     }
 
