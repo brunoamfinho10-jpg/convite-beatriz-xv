@@ -462,32 +462,43 @@
       // some o miolo
       spread.classList.remove("show");
 
-      // volta a capa para posição inicial
-      cover.style.transform = "rotateY(0deg)";
+     // garante que a capa apareça
       cover.style.opacity = "1";
 
-      // aplica a face traseira
+     // mostra a capa TRASEIRA (foto)
       cover.classList.add("show-back");
+
+     // (opcional) se você tiver timer rodando, é bom limpar
+     if (timerId) clearTimeout(timerId);
     }
 
     function openBook(){
       if(started) return;
       started = true;
 
-      // abre a capa (efeito livro)
+     // sempre começa na capa da FRENTE
+      cover.classList.remove("show-back");
+      cover.style.opacity = "1";
+      cover.style.transform = "rotateY(0deg)";
+
+     // deixa 1 "respiro" pro navegador aplicar as mudanças
+      setTimeout(() => {
+     // abre a capa (efeito livro)
       cover.style.transform = "rotateY(-120deg)";
 
       setTimeout(() => {
-        cover.style.opacity = "0";
-        spread.classList.add("show");
+      // esconde capa e mostra miolo
+      cover.style.opacity = "0";
+      spread.classList.add("show");
 
-        idx = 0;
-        renderSpread(0);
+      idx = 0;
+      renderSpread(0);
 
-        setTimeout(() => scheduleNext(), 800);
-      }, 1100);
-    }
-
+      setTimeout(() => scheduleNext(), 800);
+    }, 1100);
+    
+   }, 50);
+}
     enableSound.addEventListener("click", async () => {
       soundEnabled = true;
       soundBar.style.display = "none";
